@@ -1,0 +1,90 @@
+import pygame
+
+pygame.init()
+
+# Параметри вікна
+background = (24, 113, 147)
+WINDOW_WIDTH = 800
+WINDOW_HEIGHT = 300
+game_display = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+pygame.display.set_caption('Bun')
+
+# ------------------------------
+# Завантажуємо зображення колобка
+# ------------------------------
+bun = pygame.image.load("bun.png")
+bun = pygame.transform.scale(bun, (80, 80))
+
+bun_x = 50
+bun_y = WINDOW_HEIGHT - 120
+bun_angle = 0
+bun_rotation_speed = 4
+
+# ------------------------------
+# Завантажуємо фрейми лисиці
+# ------------------------------
+fox = []
+for i in range(8):
+    image = pygame.image.load(f"fox{i}.png")
+    image = pygame.transform.scale(image, (120, 100))
+    fox.append(image)
+
+fox_x = -100
+fox_y = WINDOW_HEIGHT - 140
+
+# Частота оновлення фреймів лисиці
+fox_frame = 0
+fox_frame_rate = 8
+fox_frame_timer = 0
+
+# ------------------------------
+# Рух
+# ------------------------------
+movement_speed = 3
+clock = pygame.time.Clock()
+
+# ------------------------------
+# Основний цикл гри
+# ------------------------------
+game_exit = False
+while not game_exit:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            game_exit = True
+
+    # --------------------------
+    # Обертання колобка
+    # --------------------------
+    bun_angle = (bun_angle - bun_rotation_speed) % 360
+    rotated_bun = pygame.transform.rotate(bun, bun_angle)
+    bun_rect = rotated_bun.get_rect(center=(bun_x + 40, bun_y + 40))
+
+    # --------------------------
+    # Рух персонажів
+    # --------------------------
+    bun_x += movement_speed
+    fox_x += movement_speed + 1.5   # лисиця трошки швидше
+
+    if bun_x > WINDOW_WIDTH:
+        bun_x = -50
+    if fox_x > WINDOW_WIDTH + 50:
+        fox_x = -100
+
+    # --------------------------
+    # Анімація лисиці
+    # --------------------------
+    fox_frame_timer += clock.tick(60)
+    if fox_frame_timer >= 1000 / fox_frame_rate:
+        fox_frame_timer -= 1000 / fox_frame_rate
+        fox_frame = (fox_frame + 1) % len(fox)
+
+    # --------------------------
+    # Малювання
+    # --------------------------
+    game_display.fill(background)
+    game_display.blit(rotated_bun, bun_rect)
+    game_display.blit(fox[fox_frame], (fox_x, fox_y))
+
+    pygame.display.update()
+
+pygame.quit()
